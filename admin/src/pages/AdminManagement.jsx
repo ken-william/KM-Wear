@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/Dialog"
 import { Plus, Shield, Trash2, Users, Settings, Crown, UserCheck, UserX, Lock, Unlock } from 'lucide-react'
 
 const AdminManagement = ({ token }) => {

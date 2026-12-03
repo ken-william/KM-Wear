@@ -1,5 +1,6 @@
 import express from 'express'
 import multer from 'multer'
+import os from 'os'
 import { getSettings, updateSettings, updateBannerLink, deleteLook, deleteTrend } from '../controllers/settingController.js'
 import adminAuth from '../middleware/adminAuth.js'
 
@@ -8,7 +9,7 @@ const router = express.Router()
 // Configure multer for temporary storage
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'temp/') // Temporary storage before uploading to cloudinary
+    cb(null, os.tmpdir()) // Temporary storage before uploading to cloudinary
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)

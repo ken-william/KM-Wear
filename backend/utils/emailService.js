@@ -3,7 +3,7 @@ import Setting from '../models/settingModel.js'
 
 const createTransporter = () => {
   return nodemailer.createTransport({
-    service: 'gmail',
+    service: process.env.EMAIL_SERVICE || 'gmail',
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_APP_PASSWORD
@@ -13,6 +13,11 @@ const createTransporter = () => {
 
 export const sendOrderNotification = async (orderDetails, isPreorder = false) => {
   try {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
+      console.warn('Email credentials not configured; skipping order notification')
+      return
+    }
+
     const settings = await Setting.findOne()
     const adminEmail = settings?.email?.notifications
 

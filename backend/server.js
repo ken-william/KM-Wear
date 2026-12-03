@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import mongoose from 'mongoose'
 import 'dotenv/config'
 import connectDB from './config/mongodb.js'
 import connectCloudinary from './config/cloudinary.js'
@@ -49,4 +50,16 @@ app.get('/', (req, res) => {
     res.send("API working")
 })
 
-app.listen(port, ()=> console.log('Server started on port:' + port))
+app.get('/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString()
+    })
+})
+
+if (!process.env.VERCEL) {
+    app.listen(port, () => console.log('Server started on port:' + port))
+}
+
+export default app

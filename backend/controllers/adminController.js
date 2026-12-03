@@ -1,6 +1,6 @@
 import adminModel from '../models/adminModel.js'
 import validator from 'validator'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 
 const createToken = (id, role = 'admin') => {

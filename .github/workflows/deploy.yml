@@ -1,9 +1,7 @@
 name: Deploy Clothing Store Apps to VPS
 
 on:
-  push:
-    branches:
-      - main # This workflow triggers on pushes to the 'main' branch
+  workflow_dispatch: # Manual trigger only (deployment moved to Vercel + Render/Railway)
 
 jobs:
   # Job to deploy the React frontend application

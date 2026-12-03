@@ -9,20 +9,23 @@ import { sendOrderNotification } from '../utils/emailService.js'
 const currency = process.env.CURRENCY || 'EUR' // Default currency symbol
 const deliveryCharge = 10
 
-// PayPal SDK Client Setup
+// PayPal SDK Client Setup (guarded so server starts even if PayPal is not yet configured)
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
 const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET;
 
-// Use SandboxEnvironment for testing, LiveEnvironment for production
-// Access core and orders via paypal.default if the SDK is wrapped in a default export
-const paypalSdk = paypal.default || paypal; // Fallback if 'default' doesn't exist
-const environment = process.env.NODE_ENV === 'production'
-  ? new paypalSdk.core.LiveEnvironment(PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET)
-  : new paypalSdk.core.SandboxEnvironment(PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET);
-const paypalClient = new paypalSdk.core.PayPalHttpClient(environment);
+const paypalSdk = paypal.default || paypal;
+const paypalClient = (PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET)
+  ? new paypalSdk.core.PayPalHttpClient(
+      process.env.NODE_ENV === 'production'
+        ? new paypalSdk.core.LiveEnvironment(PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET)
+        : new paypalSdk.core.SandboxEnvironment(PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET)
+    )
+  : null;
 
-//Gateway initialize
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+// Gateway initialize (guarded so server starts even if Stripe is not yet configured)
+const stripe = process.env.STRIPE_SECRET_KEY
+  ? new Stripe(process.env.STRIPE_SECRET_KEY)
+  : null;
 
 //Placing orders using COD method
 const placeOrder = async (req, res) => {
@@ -400,13 +403,16 @@ const updateStatus = async  (req,res) => {
 // Create Payment Intent
 const createPaymentIntent = async (req, res) => {
   try {
+    if (!stripe) {
+      return res.status(503).json({ error: 'Stripe is not configured on the server' });
+    }
     const { amount, address, orderData } = req.body;
 
     console.log('Creating payment intent with amount:', amount, 'and order data:', address);
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount: Math.round(amount * 100),
-      currency: process.env.CURRENCY || 'EUR',
+      currency: (process.env.CURRENCY || 'eur').toLowerCase(),
       metadata: {
         customerEmail: address.email,
       }
